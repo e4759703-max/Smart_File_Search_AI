@@ -48,7 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          { echo '```'; tail -n 70 build.log | cut -c1-300; echo '```'; } > issue.md
+          { echo '```'; sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' | tail -n 90 | cut -c1-260; echo '```'; } > issue.md
           gh issue create --title "APK build failed ($GITHUB_SHA)" --body-file issue.md
 
       - name: Upload APK artifact
