@@ -32,23 +32,35 @@ jobs:
       - name: Install Buildozer
         run: pip install --upgrade buildozer "cython<3" virtualenv
 
-      - name: Cache Buildozer
-        uses: actions/cache@v4
+      - name: Restore Buildozer cache
+        id: bz
+        uses: actions/cache/restore@v4
         with:
           path: |
             .buildozer
             ~/.buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: buildozer-
 
       - name: Build debug APK
         run: set -o pipefail; buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Save Buildozer cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .buildozer
+            ~/.buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
 
       - name: Report build failure
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          { echo '```'; sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' | tail -n 90 | cut -c1-260; echo '```'; } > issue.md
+          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
+          { echo '```'; grep -n -i -E -B3 -A14 "What went wrong|Execution failed|FAILURE:|error:|Could not (resolve|find|get)|Unsupported|Exception" clean.log | head -n 120 | cut -c1-240; echo '```'; } > issue.md
           gh issue create --title "APK build failed ($GITHUB_SHA)" --body-file issue.md
 
       - name: Upload APK artifact
