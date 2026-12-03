@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.buildozer/
+bin/
+*.db
+*.db-wal
+*.db-shm
+.venv/

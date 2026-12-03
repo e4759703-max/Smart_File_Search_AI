@@ -1,0 +1,2 @@
+Translation project notes. The calculator app and the database guide are stored in the projects folder.
+مشروع الترجمة يحتوي على ملفات الآلة الحاسبة وقواعد البيانات.
