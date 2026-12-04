@@ -59,9 +59,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
-          grep -v -E "gcc |clang|c\+\+ |-Werror|\.o |warning:|DEBUG\]:   " clean.log | tail -n 70 | cut -c1-230 > tail.log
-          { echo '```'; cat tail.log; echo '```'; } > issue.md
+          D=$(ls -d .buildozer/android/platform/build-*/dists/* | head -1)
+          export ANDROID_HOME="$HOME/.buildozer/android/platform/android-sdk"
+          (cd "$D" && ./gradlew --no-daemon --console=plain assembleDebug --stacktrace > "$GITHUB_WORKSPACE/gradle.log" 2>&1) || true
+          { echo '```'; grep -v -E "^\s+at |^\s*$" gradle.log | tail -n 60 | cut -c1-230; echo '```'; } > issue.md
           gh issue create --title "APK build failed ($GITHUB_SHA)" --body-file issue.md
 
       - name: Upload APK artifact
