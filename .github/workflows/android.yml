@@ -60,7 +60,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
-          { echo '```'; grep -n -i -E -B3 -A14 "What went wrong|Execution failed|FAILURE:|error:|Could not (resolve|find|get)|Unsupported|Exception" clean.log | head -n 120 | cut -c1-240; echo '```'; } > issue.md
+          grep -v -E "gcc |clang|c\+\+ |-Werror|\.o |warning:|DEBUG\]:   " clean.log | tail -n 70 | cut -c1-230 > tail.log
+          { echo '```'; cat tail.log; echo '```'; } > issue.md
           gh issue create --title "APK build failed ($GITHUB_SHA)" --body-file issue.md
 
       - name: Upload APK artifact
